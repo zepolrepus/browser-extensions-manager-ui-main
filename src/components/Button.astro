@@ -1,0 +1,19 @@
+---
+const { text, isActive } = Astro.props;
+const btnText = 'btn_' + text
+
+let clases = 'bg-neutral-0 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-0';
+
+if (isActive == "true") {
+    clases = 'bg-red-700 dark:bg-red-400 text-neutral-0 dark:text-neutral-900'
+ 
+}
+---
+<button type="button" class={`border-1 border-neutral-300 dark:border-neutral-600 rounded-full py-2 px-4 m-2 cursor-pointer ${clases}`}>{text}</button>
+
+<script define:vars={{btnText}}>
+
+    const cardList = document.getElementById('cardList');
+    let inputs = document.getElementsByTagName('input');
+    console.log(inputs);
+</script>
