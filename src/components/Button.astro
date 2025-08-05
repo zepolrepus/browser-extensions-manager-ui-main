@@ -1,6 +1,6 @@
 ---
 const { text, isActive } = Astro.props;
-const btnText = 'btn_' + text
+
 
 let clases = 'bg-neutral-0 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-0';
 
@@ -9,11 +9,37 @@ if (isActive == "true") {
  
 }
 ---
-<button type="button" class={`border-1 border-neutral-300 dark:border-neutral-600 rounded-full py-2 px-4 m-2 cursor-pointer ${clases}`}>{text}</button>
+<button id={`btn_${text}`}
+        type="button" class={`border-1 border-neutral-300 dark:border-neutral-600 rounded-full py-2 px-4 m-2 cursor-pointer ${clases}`}>
+    {text}
+</button>
 
-<script define:vars={{btnText}}>
+<script>
+    const btn_Reset = document.getElementById('btn_Reset');
+    btn_Reset?.addEventListener('click', () => {
+        fetch(`/api/data`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'reset' }),
+        })
+        location.reload();
+    });
 
-    const cardList = document.getElementById('cardList');
-    let inputs = document.getElementsByTagName('input');
-    console.log(inputs);
+    const btn_All = document.getElementById('btn_All');
+    btn_All?.addEventListener('click', () => {
+        location.href = '/';
+    });
+
+    const btn_Active = document.getElementById('btn_Active');
+    btn_Active?.addEventListener('click', () => {
+        location.href = '/?filter=active';
+    });
+    
+    const btn_Inactive = document.getElementById('btn_Inactive');
+    btn_Inactive?.addEventListener('click', () => {
+        location.href = '/?filter=inactive';
+    });
+
 </script>

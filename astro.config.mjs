@@ -5,11 +5,17 @@ import tailwindcss from '@tailwindcss/vite';
 
 import icon from 'astro-icon';
 
+import db from '@astrojs/db';
+
+import vercel from '@astrojs/vercel';
+
 // https://astro.build/config
 export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
 
-  integrations: [icon()]
+  output: 'server',
+  integrations: [icon(), db()],
+  adapter: vercel()
 });

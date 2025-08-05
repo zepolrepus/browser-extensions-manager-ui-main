@@ -1,45 +1,78 @@
 ---
-import type { Extension } from '../interfaces/extension.ts';
+/*
+Web components with custom elements
+*/
 
-const extension: Extension = Astro.props.extension;
-const cardName = 'card_' + extension.name
-const btnName = 'btn_' + extension.name
-const inpName = 'inp_' + extension.name
+
+const { extension } = Astro.props;
+
 
 let checked = '';
 if (extension.isActive){
     checked = 'checked'
 }
 ---
-<div id={cardName}
-    class="bg-neutral-0 dark:bg-neutral-800 p-5 rounded-[20px] border-neutral-200 shadow-xs flex flex-col gap-4 h-[200px] justify-between">
-    <div class="flex flex-row gap-4">
-        <img src={extension.logo} alt="DevLens" 
-        />
-        <div>
-            <h2 class="text-neutral-900 dark:text-neutral-0 text-xl font-bold">{extension.name}</h2>
-            <p class="text-base text-neutral-600 dark:text-neutral-300">{extension.description}</p>
+<astro-card>
+    <div id="card"
+        class="bg-neutral-0 dark:bg-neutral-800 p-5 rounded-[20px] border-neutral-200 shadow-xs flex flex-col gap-4 h-[200px] justify-between">
+        <div class="flex flex-row gap-4">
+            <img src={extension.logo} alt="DevLens" 
+            />
+            <div>
+                <h2 class="text-neutral-900 dark:text-neutral-0 text-xl font-bold">{extension.name}</h2>
+                <p class="text-base text-neutral-600 dark:text-neutral-300">{extension.description}</p>
+            </div>
+        </div>
+        <div class="flex flex-row justify-between">
+            <button id=btnRemove type="button" class="bg-neutral-0 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-0 border-2 border-neutral-300 dark:border-neutral-600 rounded-full py-2 px-4 cursor-pointer"
+            data-id={extension.id}>
+                Remove
+            </button>
+
+            <label class="inline-flex items-center me-5 cursor-pointer">
+                <input  id=inpActive
+                        type="checkbox" value="" class='sr-only peer '${checked}
+                        data-id={extension.id}
+                        data-isactive={extension.isActive}
+                        >
+                <div class="relative w-11 h-6 bg-neutral-300 rounded-full dark:bg-neutral-600 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-700 dark:peer-checked:bg-red-400">
+                </div>
+            </label>
         </div>
     </div>
-    <div class="flex flex-row justify-between">
-        <button id={btnName} type="button" class="bg-neutral-0 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-0 border-2 border-neutral-300 dark:border-neutral-600 rounded-full py-2 px-4 cursor-pointer">Remove</button>
+</astro-card>
 
-        <label class="inline-flex items-center me-5 cursor-pointer">
-            <input  id={inpName}
-                    type="checkbox" value="" class='sr-only peer '${checked}>
-            <div class="relative w-11 h-6 bg-neutral-300 rounded-full dark:bg-neutral-600 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-700 dark:peer-checked:bg-red-400">
-            </div>
-        </label>
-    </div>
-</div>
+<script>
+    class AstroCard extends HTMLElement{
+        connectedCallback() {
+            const btnRemove = this.querySelector('button');
+            const inpActive = this.querySelector('#inpActive');
 
-<script define:vars={{cardName, btnName}}>
-    const btnRemove = document.getElementById(btnName);
-    
-    btnRemove?.addEventListener('click', (e) => {
-        e.preventDefault();
-        
-        const card = document.getElementById(cardName);
-        card.classList.add('hidden');
-    });
+            btnRemove?.addEventListener('click', () =>{
+                const { id } = btnRemove.dataset;
+                fetch(`/api/data`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ action: 'remove', id }),
+                })
+                location.reload();
+            });
+
+            inpActive?.addEventListener('change', () => {
+                const { id, isactive } = (inpActive as HTMLElement).dataset;
+                fetch(`/api/data`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ action: 'toggle', id, isactive: isactive}),
+                })
+                //location.reload();
+            });
+        }
+    }
+
+    customElements.define('astro-card', AstroCard);
 </script>

@@ -3,10 +3,25 @@ import Layout from '../layouts/Layout.astro';
 import Card from '../components/Card.astro';
 import Button from '../components/Button.astro';
 
-import data from '../data.json';
-import type { Extension } from '../interfaces/extension.ts';
 
-const items: Extension[] = data;
+import { turso, getExtensionList, getActiveExtensionList } from '../db/turso';
+
+const filter = Astro.url.searchParams.get('filter') || 'all' as string;
+
+
+let result;
+
+switch (filter) {
+      case 'all':
+        result = await getExtensionList();
+        break;
+      case 'active':
+        result = await getActiveExtensionList(1);
+        break;
+      case 'inactive':
+        result = await getActiveExtensionList(0);
+        break;
+    }
 
 ---
 
@@ -16,18 +31,19 @@ const items: Extension[] = data;
             <div class="flex flex-row flex-wrap justify-center sm:justify-between my-6">
                 <h1 class="text-neutral-900 dark:text-neutral-0 text-[34px] font-bold">Extensions List</h1>
                 <div>
-                    <Button text="All" isActive="true" />
-                    <Button text="Active" isActive="false" />
-                    <Button text="Inactive" isActive="false"/>
+                    <Button text="All" isActive={(filter == 'all') ? 'true' : 'false'} />
+                    <Button text="Active" isActive={(filter == 'active') ? 'true' : 'false'} />
+                    <Button text="Inactive" isActive={(filter == 'inactive') ? 'true' : 'false'} />
+                    <Button text="Reset" isActive="false" />
                 </div>
             </div>
             <div id="cardList"
                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {
-                    items.map((item) => (
-                        <Card extension={item} />
-                    ))
-                }
+                {result.map((extension) => (
+                    <Card
+                        extension={extension}
+                    />
+                ))}
             </div>
         </section>
     </main>
